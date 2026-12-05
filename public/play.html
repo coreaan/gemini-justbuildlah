@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨韵成语 · Ink Fables — Interactive Folklore Journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #211810;
+      --paper: #f6eedc;
+      --paper-deep: #eadcc0;
+      --ink: #221a12;
+      --cinnabar: #c23a2a;
+      --gold: #d99f45;
+      --jade: #3c6e5b;
+      --border: rgba(246, 238, 220, 0.16);
+      --font-brush: 'Ma Shan Zheng', 'Kaiti SC', 'STKaiti', serif;
+      --font-cn: 'Noto Serif SC', 'Songti SC', serif;
+      --font-en: 'Lora', Georgia, serif;
+      --font-ui: 'Nunito', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #3a2a1b 0%, #1d150e 70%);
+      color: var(--paper);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Minimal Top Header */
+    .top-bar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      color: var(--paper);
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+    .brand-seal {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: var(--cinnabar);
+      color: #fff;
+      font-family: var(--font-brush);
+      font-size: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-4deg);
+      box-shadow: 0 4px 12px rgba(194, 58, 42, 0.35);
+    }
+    .brand-cn { font-family: var(--font-brush); font-size: 22px; letter-spacing: 2px; line-height: 1; }
+    .brand-en { font-size: 11px; color: #bfa98b; letter-spacing: 0.7px; text-transform: uppercase; }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(246, 238, 220, 0.1);
+      color: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover { border-color: var(--gold); color: var(--gold); }
+    .pill.active { background: var(--cinnabar); border-color: #e47a6a; color: #fff; }
+
+    /* ======================================================================
+       CHINESE MOUNTAIN JOURNEY MAP (Candy-Crush Style Levels in 青绿山水 Vibe!)
+       ====================================================================== */
+    .map-shell {
+      max-width: 1040px;
+      margin: 4px auto 48px;
+      padding: 0 20px;
+    }
+    .map-banner {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .map-banner h1 {
+      margin: 0 0 6px;
+      font-family: var(--font-brush);
+      font-size: clamp(32px, 4.5vw, 46px);
+      font-weight: 400;
+      letter-spacing: 4px;
+      color: #fbf2dd;
+    }
+    .map-banner p {
+      margin: 0;
+      font-size: 14px;
+      color: #d3c1a5;
+    }
+
+    .journey-scroll {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 460px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(217, 159, 69, 0.45);
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, #d8be8e 0%, #ead8b2 42%, #9dc4a3 66%, #88a468 100%);
+    }
+
+    .map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Interactive Chinese Seal Level Nodes on the Winding Trail */
+    .level-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      z-index: 5;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .level-node:hover:not(.locked) {
+      transform: translate(-50%, -56%) scale(1.08);
+    }
+    .level-node.locked {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .node-medallion {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff7e2, #ead5a7);
+      border: 3.5px solid #6b4423;
+      box-shadow: 0 8px 22px rgba(34, 24, 14, 0.36), inset 0 0 0 3px rgba(194, 58, 42, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-brush);
+      font-size: 34px;
+      color: var(--ink);
+    }
+    .level-node.unlocked .node-medallion {
+      border-color: var(--cinnabar);
+      background: radial-gradient(circle at 35% 30%, #fffaf0, #f5dfad);
+      animation: nodePulse 2.4s ease-in-out infinite;
+    }
+    .level-node.completed .node-medallion {
+      background: radial-gradient(circle at 35% 30%, #d84b3a, #a82c1e);
+      border-color: #f6dfaa;
+      color: #fff8ea;
+      animation: none;
+    }
+    .level-node.locked .node-medallion {
+      width: 56px;
+      height: 56px;
+      font-size: 22px;
+      background: rgba(236, 224, 198, 0.85);
+      border-color: #7c6f5c;
+      color: #6f6250;
+    }
+
+    .node-num {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #f7e6bf;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #f6eedc;
+    }
+    .level-node.completed .node-num {
+      background: #d99f45;
+      color: #221810;
+    }
+
+    .node-tag {
+      background: rgba(248, 240, 222, 0.94);
+      color: var(--ink);
+      border: 1.5px solid rgba(107, 68, 35, 0.45);
+      border-radius: 10px;
+      padding: 4px 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+    .node-cn {
+      display: block;
+      font-family: var(--font-cn);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .node-en {
+      display: block;
+      font-size: 10.5px;
+      color: #6b543a;
+      font-weight: 700;
+    }
+
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 159, 69, 0.65), 0 8px 22px rgba(34, 24, 14, 0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(217, 159, 69, 0), 0 8px 22px rgba(34, 24, 14, 0.35); }
+    }
+
+    .map-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #c9b79b;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ======================================================================
+       INTERACTIVE STORY GAME VIEW (Clean, Unobstructed, Zero Clutter!)
+       ====================================================================== */
+    .game-shell {
+      max-width: 1040px;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+    }
+
+    .story-beads {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bead {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(246, 238, 220, 0.2);
+      border: 1.5px solid rgba(246, 238, 220, 0.35);
+      transition: all 0.35s ease;
+    }
+    .bead.done { background: var(--gold); border-color: var(--gold); }
+    .bead.current { width: 28px; border-radius: 999px; background: var(--cinnabar); border-color: #f3a18d; }
+
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 340px;
+      max-height: 580px;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      background: #e9d8b3;
+      border: 1.5px solid rgba(217, 159, 69, 0.42);
+      border-bottom: none;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Traditional Top-Left Book Slip (书签) */
+    .title-slip {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      z-index: 10;
+      width: 42px;
+      background: #f5ebd4;
+      border: 1.5px solid #59412b;
+      border-radius: 3px;
+      padding: 5px 3px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+    .slip-hdr {
+      font-family: var(--font-cn);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cinnabar);
+      border-bottom: 1px solid rgba(194, 58, 42, 0.35);
+      width: 100%;
+      text-align: center;
+      padding-bottom: 2px;
+    }
+    .slip-chars {
+      writing-mode: vertical-rl;
+      font-family: var(--font-brush);
+      font-size: 20px;
+      color: var(--ink);
+      letter-spacing: 2px;
+      padding: 2px 0;
+    }
+    .slip-seal {
+      width: 20px;
+      height: 20px;
+      background: var(--cinnabar);
+      color: #f6ebd4;
+      font-family: var(--font-brush);
+      font-size: 12px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Start Veil */
+    .start-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      background: rgba(28, 20, 14, 0.54);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: opacity 0.45s ease;
+    }
+    .start-veil.hidden { opacity: 0; pointer-events: none; }
+    .start-title-cn {
+      font-family: var(--font-brush);
+      font-size: clamp(44px, 6vw, 62px);
+      color: #fbf4e4;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+      letter-spacing: 6px;
+    }
+    .start-btn {
+      background: var(--cinnabar);
+      color: #fff8eb;
+      border: 2.5px solid #f5ebd4;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease;
+    }
+    .start-btn:hover { transform: scale(1.05); }
+    .start-btn.secondary {
+      background: rgba(34, 24, 16, 0.85);
+      border-color: var(--gold);
+      color: #f6e6c4;
+    }
+
+    /* Ancient Book Moral Finale */
+    .moral-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 16;
+      background: radial-gradient(circle at 50% 45%, rgba(76, 55, 36, 0.95) 0%, rgba(28, 19, 12, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.85s ease;
+    }
+    .moral-overlay.show { opacity: 1; pointer-events: auto; }
+    .ancient-book {
+      display: flex;
+      width: min(90%, 600px);
+      background: #f4e8cd;
+      border-radius: 5px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .book-col { flex: 1; padding: 22px 24px; color: var(--ink); }
+    .book-col.left {
+      border-right: 2px solid rgba(90, 66, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(90deg, #e7d6b5, #f5ebd5);
+    }
+    .book-col.right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #e7d6b5 0%, #f5ebd5 16%, #ecdcc0 100%);
+    }
+    .moral-brush { font-family: var(--font-brush); font-size: clamp(30px, 3.8vw, 42px); letter-spacing: 3px; }
+    .moral-stamp {
+      margin-top: 10px;
+      width: 46px;
+      height: 46px;
+      border-radius: 5px;
+      background: var(--cinnabar);
+      color: #f6ebd4;
+      font-family: var(--font-brush);
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-6deg);
+    }
+    .moral-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Clean Unobstructed Subtitle Strip BELOW the Painting (BIG Kid-Friendly Fonts!) */
+    .caption-strip {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1.5px solid rgba(217, 159, 69, 0.42);
+      border-top: 2px solid #b5925d;
+      border-radius: 0 0 16px 16px;
+      padding: 18px 26px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 110px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .cap-text-wrap { flex: 1; }
+    .cap-main-zh {
+      margin: 0 0 4px;
+      font-family: var(--font-cn);
+      font-size: clamp(22px, 2.6vw, 28px);
+      font-weight: 700;
+      color: #1e1610;
+      line-height: 1.42;
+    }
+    .cap-py { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #7c5c39; }
+    .cap-main-en {
+      margin: 0;
+      font-family: var(--font-en);
+      font-size: clamp(18px, 2vw, 22px);
+      font-weight: 600;
+      color: #3d2d1e;
+      line-height: 1.4;
+    }
+    .replay-line-btn {
+      background: var(--paper-deep);
+      color: var(--ink);
+      border: 1px solid #bda274;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .replay-line-btn:hover { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar); }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <button id="goMapBrand" class="brand" title="Back to Mountain Journey Map">
+      <div class="brand-seal">墨</div>
+      <div>
+        <div class="brand-cn">墨韵成语</div>
+        <div class="brand-en" id="headerSub">Folklore Journey Map</div>
+      </div>
+    </button>
+
+    <div class="controls">
+      <button id="mapBtn" class="pill">🏘️ Back to 3D Town</button>
+      <button id="langToggle" class="pill active">🗣️ 中文</button>
+      <button id="flavourToggle" class="pill">🇸🇬 Singlish: On</button>
+      <button id="restartBtn" class="pill hidden">↺ Replay</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: CHINESE MOUNTAIN JOURNEY MAP (Candy-Crush Levels in 青绿山水 Style!) -->
+  <section id="mapView" class="map-shell">
+    <div class="map-banner">
+      <h1>成语闯关长卷</h1>
+      <p>Follow the mountain trail to unlock each Chinese folklore story and collect its vermilion seal!</p>
+    </div>
+
+    <div class="journey-scroll" id="journeyScroll">
+      <!-- Painted 青绿山水 Mountain & Winding Golden Stone Path Backdrop -->
+      <svg class="map-svg" viewBox="0 0 1000 625" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="mPeak1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e6094"/>
+            <stop offset="55%" stop-color="#2e8b86"/>
+            <stop offset="100%" stop-color="#87bc8e"/>
+          </linearGradient>
+          <linearGradient id="mPeak2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#236d8a"/>
+            <stop offset="100%" stop-color="#6fa982"/>
+          </linearGradient>
+        </defs>
+        <!-- Vermilion Sun -->
+        <circle cx="790" cy="112" r="42" fill="#dc4c24" stroke="#fdf3dc" stroke-width="2.5"/>
+        <!-- Clouds -->
+        <path d="M120,85 Q145,62 180,74 Q205,58 240,78 Q210,94 120,85 Z" fill="#fbf5e6" opacity="0.88"/>
+        <path d="M560,72 Q590,50 630,66 Q660,54 690,74 Q640,86 560,72 Z" fill="#fbf5e6" opacity="0.82"/>
+        <!-- Layered Mineral Peaks -->
+        <path d="M-20,420 L130,210 L290,320 L480,165 L660,295 L860,185 L1030,330 L1030,450 L-20,450 Z" fill="url(#mPeak1)" stroke="#233733" stroke-width="2"/>
+        <path d="M-20,450 L220,305 L400,400 L690,290 L930,360 L1030,450 Z" fill="url(#mPeak2)" stroke="#233733" stroke-width="2"/>
+        <!-- Cream Mist -->
+        <rect x="0" y="385" width="1000" height="55" fill="#f6edd6" opacity="0.48"/>
+        <!-- Winding Golden Folklore Trail (Candy-Crush Style Level Path!) -->
+        <path d="M150,535 C270,540 320,450 450,450 C590,450 610,515 760,485 C885,460 885,355 745,335 C590,312 520,350 380,315 C240,280 260,200 410,190 C540,180 620,160 720,175"
+              fill="none" stroke="#6b4523" stroke-width="18" stroke-linecap="round" opacity="0.45"/>
+        <path d="M150,535 C270,540 320,450 450,450 C590,450 610,515 760,485 C885,460 885,355 745,335 C590,312 520,350 380,315 C240,280 260,200 410,190 C540,180 620,160 720,175"
+              fill="none" stroke="#f5e6c2" stroke-width="9" stroke-linecap="round" stroke-dasharray="14 12"/>
+      </svg>
+
+      <!-- Level Nodes rendered dynamically by play.js -->
+      <div id="mapNodes"></div>
+    </div>
+
+    <div class="map-footer">
+      <span id="mapProgressText">Seals Collected: 0 / 3</span>
+      <button id="unlockAllBtn" class="pill" style="font-size:11.5px;">🔓 Unlock All 3 Preview Levels</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: INTERACTIVE STORY GAME -->
+  <main id="gameView" class="game-shell hidden">
+    <div class="story-beads" id="storyBeads" aria-label="Story progress"></div>
+
+    <section class="stage-frame" id="stageFrame">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <aside class="title-slip">
+        <div class="slip-hdr">成语</div>
+        <div class="slip-chars" id="slipChars">守株待兔</div>
+        <div class="slip-seal" id="slipSeal">兔</div>
+      </aside>
+
+      <div class="start-veil" id="startVeil">
+        <div class="start-title-cn" id="startTitleCn">守株待兔</div>
+        <div id="startTitleEn" style="font-family:var(--font-en); font-size:20px; color:#f2dfba; margin-bottom:6px;"></div>
+        <button class="start-btn" id="beginStoryBtn">▶ Begin Story · 开始故事</button>
+        <div id="preloadWrap" style="width:240px; height:8px; border-radius:999px; background:rgba(246,238,220,0.22); overflow:hidden; margin-top:4px;">
+          <div id="preloadBar" style="width:0%; height:100%; background:linear-gradient(90deg, #c23a2a, #e8b552); border-radius:999px; transition:width 0.25s ease;"></div>
+        </div>
+      </div>
+
+      <!-- Ancient Book Moral Finale with Easy "Next Level →" Button! -->
+      <div class="moral-overlay" id="moralOverlay">
+        <div class="ancient-book">
+          <div class="book-col left">
+            <div class="moral-brush" id="moralIdiom">守株待兔</div>
+            <div style="font-size:13px; font-weight:800; color:var(--cinnabar); margin-top:4px;" id="moralPy"></div>
+            <div class="moral-stamp" id="moralSeal">兔</div>
+          </div>
+          <div class="book-col right">
+            <span style="font-size:11px; font-weight:800; letter-spacing:1.3px; color:var(--cinnabar); text-transform:uppercase;">✦ Moral of the Story · 故事的道理</span>
+            <p id="moralEnText" style="margin:0; font-family:var(--font-en); font-size:18px; font-weight:700; line-height:1.38;"></p>
+            <p id="moralZhText" style="margin:0; font-family:var(--font-cn); font-size:16px; font-weight:700; color:#3c2b1a; line-height:1.45;"></p>
+            <p id="moralZhPyText" style="margin:0; font-size:12px; color:#775c40;"></p>
+          </div>
+        </div>
+        <div class="moral-actions">
+          <button class="start-btn secondary" id="playAgainBtn" style="padding:10px 22px; font-size:14px;">↺ Replay · 再玩一次</button>
+          <button class="start-btn" id="nextLevelBtn" style="padding:10px 26px; font-size:15px;">Next Level · 下一关 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Unobstructed Subtitle Strip BELOW the Painting -->
+    <section class="caption-strip">
+      <div class="cap-text-wrap">
+        <p id="capZh" class="cap-main-zh"></p>
+        <p id="capPy" class="cap-py"></p>
+        <p id="capEn" class="cap-main-en"></p>
+      </div>
+      <button id="replayLineBtn" class="replay-line-btn" title="Hear line again">🔊</button>
+    </section>
+  </main>
+
+  <script type="module" src="/js/play.js?v=6"></script>
+</body>
+</html>

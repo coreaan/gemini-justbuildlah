@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folklore Animation Lab V2 · 墨韵配音互动实验室 — Ink Fables</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #16120e;
+      --surface: #211b15;
+      --surface-2: #2c241c;
+      --paper: #f5ebd5;
+      --cinnabar: #c53b2b;
+      --gold: #dfa852;
+      --jade: #5a947c;
+      --text: #f4ede0;
+      --muted: #b0a28f;
+      --border: rgba(244, 237, 224, 0.14);
+      --font-brush: 'Ma Shan Zheng', 'Kaiti SC', serif;
+      --font-cn: 'Noto Serif SC', serif;
+      --font-en: 'Lora', Georgia, serif;
+      --font-ui: 'Nunito', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #2a2016 0%, #16120e 65%);
+      color: var(--text);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(22, 18, 14, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+
+    .lab-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .lab-seal {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: var(--cinnabar);
+      color: #fff;
+      font-family: var(--font-brush);
+      font-size: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-4deg);
+    }
+    .lab-title h1 {
+      margin: 0;
+      font-family: var(--font-en);
+      font-size: 17px;
+    }
+    .lab-title p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .pill-btn.active {
+      background: rgba(197, 59, 43, 0.88);
+      border-color: #e47a6a;
+      color: #fff;
+    }
+    .pill-btn.tts-ready {
+      background: rgba(58, 118, 92, 0.35);
+      border-color: #6bc49c;
+      color: #b8f2d6;
+    }
+
+    /* Inline Gemini Key Drawer */
+    .key-bar {
+      max-width: 1120px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+    }
+    .key-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(44, 36, 28, 0.92);
+      border: 1px solid rgba(223, 168, 82, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .key-box.hidden { display: none; }
+    .key-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .key-input {
+      flex: 1;
+      background: #14100c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    .lab-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px 48px;
+    }
+
+    /* 3 Upgraded Style Comparison Cards */
+    .style-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) {
+      .style-tabs { grid-template-columns: 1fr; }
+    }
+
+    .style-tab {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .style-tab:hover {
+      border-color: rgba(223, 168, 82, 0.55);
+      transform: translateY(-2px);
+    }
+    .style-tab.active {
+      background: linear-gradient(135deg, #30251b, #201913);
+      border-color: var(--gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .tab-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .tab-name {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-en);
+      font-size: 16.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .tab-cn {
+      font-family: var(--font-brush);
+      font-size: 20px;
+      color: #e87e6d;
+      font-weight: 400;
+    }
+    .tab-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Interactive Cinema Stage */
+    .cinema-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      max-height: 600px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #14100c;
+      border: 1.5px solid rgba(223, 168, 82, 0.34);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    #stageCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Top-left Traditional Vertical Book Title Slip (书签) */
+    .title-slip {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      z-index: 12;
+      width: 42px;
+      background: #f5ebd4;
+      border: 1.5px solid #5a422b;
+      border-radius: 3px;
+      padding: 5px 3px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .slip-hdr {
+      font-family: var(--font-cn);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cinnabar);
+      border-bottom: 1px solid rgba(197, 59, 43, 0.35);
+      width: 100%;
+      text-align: center;
+      padding-bottom: 3px;
+    }
+    .slip-chars {
+      writing-mode: vertical-rl;
+      font-family: var(--font-brush);
+      font-size: 21px;
+      color: #211912;
+      letter-spacing: 2px;
+      padding: 3px 0;
+    }
+    .slip-seal {
+      width: 20px;
+      height: 20px;
+      background: var(--cinnabar);
+      color: #f6ebd4;
+      font-family: var(--font-brush);
+      font-size: 12px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Interactive Hint Pill (Top Center) */
+    .tap-guide {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: rgba(24, 18, 12, 0.78);
+      border: 1px solid rgba(223, 168, 82, 0.45);
+      color: #f9eed7;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100% - 140px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Character Speech / Inner OS Floating Scroll Bubble */
+    .char-bubble {
+      position: absolute;
+      top: 60px;
+      right: 22px;
+      z-index: 14;
+      width: min(360px, 52%);
+      background: rgba(248, 240, 222, 0.96);
+      color: #221912;
+      border: 2px solid #8a5b32;
+      border-radius: 14px;
+      padding: 12px 15px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+      transform: translateY(-10px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .char-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .bubble-role {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--cinnabar);
+      margin-bottom: 4px;
+    }
+    .bubble-zh {
+      margin: 0 0 4px;
+      font-family: var(--font-cn);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #1f1610;
+    }
+    .bubble-py {
+      margin: 0 0 5px;
+      font-size: 11.5px;
+      color: #7c5834;
+    }
+    .bubble-en {
+      margin: 0;
+      font-family: var(--font-en);
+      font-size: 13.5px;
+      font-style: italic;
+      color: #463526;
+      line-height: 1.4;
+    }
+
+    /* Narrator Floating Caption at Bottom */
+    .narrator-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 54px;
+      transform: translateX(-50%);
+      z-index: 12;
+      width: min(86%, 760px);
+      text-align: center;
+      pointer-events: none;
+    }
+    .narr-en {
+      margin: 0 0 4px;
+      font-family: var(--font-en);
+      font-size: clamp(16px, 2.2vw, 22px);
+      font-weight: 700;
+      color: #1e1610;
+      text-shadow: 0 0 12px rgba(248, 240, 222, 0.98), 0 0 24px rgba(248, 240, 222, 0.92);
+    }
+    .narr-zh {
+      margin: 0 0 2px;
+      font-family: var(--font-cn);
+      font-size: clamp(15px, 1.9vw, 19px);
+      font-weight: 700;
+      color: #2b1d12;
+      text-shadow: 0 0 12px rgba(248, 240, 222, 0.98), 0 0 22px rgba(248, 240, 222, 0.92);
+    }
+    .narr-py {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5a3a1e;
+      text-shadow: 0 0 10px rgba(248, 240, 222, 0.98);
+    }
+    /* Light-on-dark caption mode for darker scenes */
+    .narrator-caption.dark-scene .narr-en {
+      color: #fff8ea;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+    }
+    .narrator-caption.dark-scene .narr-zh {
+      color: #f6dfaa;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    .narrator-caption.dark-scene .narr-py {
+      color: #d6c4a4;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Ancient Book Moral Finale Overlay */
+    .moral-finale {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: radial-gradient(circle at 50% 42%, rgba(78, 57, 38, 0.95) 0%, rgba(30, 21, 14, 0.98) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 30px 64px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+    .moral-finale.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .ancient-book {
+      display: flex;
+      width: min(88%, 580px);
+      background: #f4e8cd;
+      border-radius: 5px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .book-col {
+      flex: 1;
+      padding: 22px 24px;
+      color: #211810;
+    }
+    .book-col.left {
+      border-right: 2px solid rgba(90, 66, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(90deg, #e7d6b5, #f5ebd5);
+    }
+    .book-col.right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #e7d6b5 0%, #f5ebd5 16%, #ecdcc0 100%);
+    }
+    .moral-brush {
+      font-family: var(--font-brush);
+      font-size: clamp(32px, 4vw, 44px);
+      letter-spacing: 4px;
+    }
+    .moral-stamp {
+      margin-top: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 5px;
+      background: var(--cinnabar);
+      color: #f6ebd4;
+      font-family: var(--font-brush);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-6deg);
+    }
+
+    /* Bottom Control Bar */
+    .cinema-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 16;
+      padding: 9px 16px;
+      background: linear-gradient(180deg, rgba(16, 12, 8, 0) 0%, rgba(16, 12, 8, 0.88) 100%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      background: rgba(244, 237, 224, 0.16);
+      color: #fff7e8;
+      border: 1px solid rgba(244, 237, 224, 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: var(--cinnabar); border-color: var(--cinnabar); }
+    .scrubber {
+      flex: 1;
+      height: 5px;
+      background: rgba(244, 237, 224, 0.24);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cinnabar), var(--gold));
+    }
+    .time-txt {
+      font-size: 11.5px;
+      color: #d8cab3;
+      min-width: 72px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Cast Bar Below Stage */
+    .cast-strip {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .cast-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cast-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-right: 4px;
+    }
+    .char-chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid rgba(223, 168, 82, 0.35);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .char-chip:hover {
+      background: var(--cinnabar);
+      border-color: var(--cinnabar);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="lab-brand">
+      <div class="lab-seal">声</div>
+      <div class="lab-title">
+        <h1>Interactive Folklore Lab V2 · 角色配音与表情互动</h1>
+        <p>Click characters right inside the animation to hear their inner OS &amp; dialogue via Gemini 3.8 Flash TTS</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="langBtn" class="pill-btn active">🗣️ Language: 中文</button>
+      <button id="autoNarrBtn" class="pill-btn active">📖 Narrator: On</button>
+      <button id="keyToggleBtn" class="pill-btn">🔑 Gemini 3.8 TTS</button>
+      <a href="/" class="pill-btn">← Home</a>
+    </div>
+  </header>
+
+  <!-- Optional Gemini API Key Bar (auto-hides if GEMINI_API_KEY env var is set on server/Cloud Run) -->
+  <div class="key-bar">
+    <div id="keyBox" class="key-box hidden">
+      <span><strong>Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`)</strong> — Paste your Gemini API key for warm studio narrator &amp; character voices:</span>
+      <div class="key-input-row">
+        <input id="keyInput" class="key-input" type="password" placeholder="AIza..." autocomplete="off" />
+        <button id="saveKeyBtn" class="pill-btn active">Save Key</button>
+        <button id="closeKeyBtn" class="pill-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="lab-main">
+    <!-- 3 New Expressive Interactive Versions to Compare -->
+    <div class="style-tabs" role="tablist">
+      <button class="style-tab active" data-style="qinglv">
+        <span class="tab-badge">Version A · 青绿山水 Silk Cinema</span>
+        <div class="tab-name">Blue-Green Mineral Valley <span class="tab-cn">守株待兔</span></div>
+        <p class="tab-desc">Fine-lined turquoise mountains, rising vermilion sun, expressive Farmer &amp; panicked Hare — tap either character to hear their inner thoughts!</p>
+      </button>
+
+      <button class="style-tab" data-style="gongbi">
+        <span class="tab-badge">Version B · 工笔重彩 Courtyard Drama</span>
+        <div class="tab-name">Lantern &amp; Moon Courtyard <span class="tab-cn">此地无银三百两</span></div>
+        <p class="tab-desc">Rich traditional woodwork, swinging lantern light, nervous sweating Zhang San &amp; sneaky grinning Wang Er peeking over the wall!</p>
+      </button>
+
+      <button class="style-tab" data-style="shuimo">
+        <span class="tab-badge">Version C · 水墨戏台 Brush Theater</span>
+        <div class="tab-name">Calligraphic Ink Stage <span class="tab-cn">画蛇添足</span></div>
+        <p class="tab-desc">Aged mulberry-bark scroll theater, live bamboo brush painting a snake, cocky show-off Artist &amp; witty Rival with expressive close-up reactions!</p>
+      </button>
+    </div>
+
+    <!-- Interactive 60fps Stage -->
+    <section class="cinema-frame" id="cinemaFrame">
+      <canvas id="stageCanvas" width="1280" height="720"></canvas>
+
+      <!-- Top-Left Traditional Book Slip -->
+      <aside class="title-slip">
+        <div class="slip-hdr">成语</div>
+        <div class="slip-chars" id="slipChars">守株待兔</div>
+        <div class="slip-seal" id="slipSeal">兔</div>
+      </aside>
+
+      <!-- Tap-to-Hear Guidance Pill -->
+      <div class="tap-guide" id="tapGuide">💭 Click any glowing character on screen to hear what they're thinking or saying!</div>
+
+      <!-- Character Inner OS / Dialogue Scroll Bubble -->
+      <div class="char-bubble" id="charBubble">
+        <div class="bubble-role">
+          <span id="bubbleRole">💭 Farmer's Inner OS</span>
+          <span id="bubbleVoiceBadge">Gemini 3.8 TTS</span>
+        </div>
+        <p class="bubble-zh" id="bubbleZh"></p>
+        <p class="bubble-py" id="bubblePy"></p>
+        <p class="bubble-en" id="bubbleEn"></p>
+      </div>
+
+      <!-- Narrator Subtitles -->
+      <div class="narrator-caption" id="narratorCaption">
+        <p class="narr-en" id="narrEn"></p>
+        <p class="narr-zh" id="narrZh"></p>
+        <p class="narr-py" id="narrPy"></p>
+      </div>
+
+      <!-- Clear Ancient-Book Moral Finale -->
+      <div class="moral-finale" id="moralFinale">
+        <div class="ancient-book">
+          <div class="book-col left">
+            <div class="moral-brush" id="moralIdiom">守株待兔</div>
+            <div style="font-size:13px; font-weight:800; color:var(--cinnabar); margin-top:4px;" id="moralPy">shǒu zhū dài tù</div>
+            <div class="moral-stamp" id="moralSeal">兔</div>
+          </div>
+          <div class="book-col right">
+            <span style="font-size:11px; font-weight:800; letter-spacing:1.3px; color:var(--cinnabar); text-transform:uppercase;">✦ Moral of the Story · 故事的道理</span>
+            <p style="margin:0; font-family:var(--font-en); font-size:18px; font-weight:700; line-height:1.38;" id="moralEn"></p>
+            <p style="margin:0; font-family:var(--font-cn); font-size:16px; font-weight:700; color:#3c2b1a; line-height:1.45;" id="moralZh"></p>
+            <p style="margin:0; font-size:12px; color:#775c40;" id="moralZhPy"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Playback Scrubber -->
+      <div class="cinema-bar">
+        <button id="playBtn" class="ctrl-btn">❚❚ Pause</button>
+        <button id="replayBtn" class="ctrl-btn">↺ Replay</button>
+        <button id="hearNarrBtn" class="ctrl-btn">🎙️ Hear Narrator</button>
+        <div class="scrubber" id="scrubber">
+          <div class="scrubber-fill" id="scrubberFill"></div>
+        </div>
+        <span class="time-txt" id="timeTxt">0.0s / 32.0s</span>
+      </div>
+    </section>
+
+    <!-- Quick Cast & Beat Controls Below Stage -->
+    <section class="cast-strip">
+      <div class="cast-group" id="castButtons"></div>
+      <div class="cast-group" id="beatButtons"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/style-lab.js?v=3"></script>
+</body>
+</html>

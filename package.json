@@ -1,0 +1,13 @@
+{
+  "name": "ink-fables",
+  "version": "1.0.0",
+  "description": "Ink Fables (墨韵成语) — Interactive bilingual Chinese idiom storybook with traditional folklore animations",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --use-system-ca server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

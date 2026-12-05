@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ink Fables · 墨韵成语 — Interactive Chinese Idiom Storybook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Subtle ink-wash mountain & paper backdrop -->
+  <div class="paper-backdrop" aria-hidden="true">
+    <svg class="backdrop-mountains" viewBox="0 0 1440 360" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="bgMtn1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3c4f4d" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#f6efe2" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="bgMtn2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2c3e45" stop-opacity="0.10" />
+          <stop offset="100%" stop-color="#f6efe2" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M0,260 Q180,110 380,210 T760,150 T1150,200 T1440,140 L1440,360 L0,360 Z" fill="url(#bgMtn1)" />
+      <path d="M0,300 Q240,170 500,250 T960,190 T1440,240 L1440,360 L0,360 Z" fill="url(#bgMtn2)" />
+    </svg>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-bar">
+    <button id="homeBtn" class="brand" title="Back to Story Scroll">
+      <span class="brand-seal" aria-hidden="true">墨</span>
+      <span class="brand-text">
+        <span class="brand-cn">墨韵成语</span>
+        <span class="brand-en">Ink Fables</span>
+      </span>
+    </button>
+
+    <div class="top-controls">
+      <a href="/play.html" class="icon-pill" style="text-decoration:none; border-color:rgba(185,56,41,0.65); background:#b93829; color:#fff;">
+        <span>🎮</span>
+        <span>Play Story Game (V3)</span>
+      </a>
+      <a href="/lab.html" class="icon-pill" style="text-decoration:none; border-color:rgba(194,135,43,0.55); background:#fdf7ea; color:#7a4e12;">
+        <span>🎬</span>
+        <span>Style Lab</span>
+      </a>
+      <!-- Language Mode Selector -->
+      <div class="lang-toggle" role="group" aria-label="Language mode">
+        <button class="lang-btn active" data-lang="both" title="Show both English and Chinese">EN + 中</button>
+        <button class="lang-btn" data-lang="en" title="English focus">EN</button>
+        <button class="lang-btn" data-lang="zh" title="Chinese + Pinyin focus">中文</button>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button id="soundToggle" class="icon-pill" title="Toggle sound effects & narration" aria-pressed="true">
+        <span class="sound-icon">🔊</span>
+        <span class="pill-label">Sound On</span>
+      </button>
+
+      <!-- Seal Passport Counter -->
+      <button id="passportBtn" class="icon-pill seal-pill" title="View your Seal Stamp Passport">
+        <span class="mini-seal">印</span>
+        <span id="stampCount">0 / 3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="appRoot" class="app-root">
+    <!-- Rendered dynamically by app.js -->
+  </main>
+
+  <!-- Seal Stamp Passport Modal -->
+  <div id="passportModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="passportTitle">
+    <div class="modal-scroll">
+      <button id="closePassport" class="modal-close" aria-label="Close">✕</button>
+      <div class="modal-header">
+        <span class="seal-badge-lg">印章</span>
+        <div>
+          <h2 id="passportTitle">Storyteller's Seal Scroll · 成语印章册</h2>
+          <p class="modal-sub">Complete each interactive fable and moral challenge to earn its vermilion seal!</p>
+        </div>
+      </div>
+      <div id="passportGrid" class="passport-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

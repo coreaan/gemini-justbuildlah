@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ink Fables · 墨韵古镇 — Interactive 3D Chinese Folklore World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6eedc;
+      --ink: #221912;
+      --cinnabar: #c23a2a;
+      --gold: #dfa448;
+      --font-brush: 'Ma Shan Zheng', 'Kaiti SC', serif;
+      --font-cn: 'Noto Serif SC', serif;
+      --font-en: 'Lora', Georgia, serif;
+      --font-ui: 'Nunito', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #d8c7a3;
+      font-family: var(--font-ui);
+      user-select: none;
+    }
+
+    #viewport3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #viewport3d:active { cursor: grabbing; }
+
+    /* Top Floating Traditional HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 12px;
+    }
+
+    .title-slip {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(247, 239, 222, 0.94);
+      border: 2px solid #6b4524;
+      border-radius: 12px;
+      padding: 8px 14px;
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(34, 24, 14, 0.25);
+    }
+    .seal {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: var(--cinnabar);
+      color: #fff8ea;
+      font-family: var(--font-brush);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-4deg);
+    }
+    .title-cn { font-family: var(--font-brush); font-size: 24px; letter-spacing: 2px; line-height: 1; }
+    .title-sub { font-size: 11px; color: #6e5538; font-weight: 800; letter-spacing: 0.4px; }
+
+    .hud-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .hud-pill {
+      background: rgba(34, 24, 16, 0.84);
+      color: #fbf3e2;
+      border: 1.5px solid rgba(223, 164, 72, 0.55);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .hud-pill:hover { background: var(--cinnabar); border-color: #f6dfaa; }
+    .hud-pill.primary { background: var(--cinnabar); border-color: #f6ebd4; }
+
+    /* Floating 3D World Labels projected onto screen */
+    #labelLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .world-tag {
+      position: absolute;
+      transform: translate(-50%, -95%) scale(0.88);
+      background: rgba(252, 246, 232, 0.98);
+      color: var(--ink);
+      border: 2.5px solid #6b4524;
+      border-radius: 16px;
+      padding: 10px 18px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .world-tag.visible {
+      opacity: 1;
+      transform: translate(-50%, -118%) scale(1);
+    }
+    .world-tag.story7 {
+      background: linear-gradient(135deg, #c23a2a, #9c281b);
+      color: #fff8ea;
+      border-color: #f6dfaa;
+      padding: 12px 22px;
+    }
+    .tag-cn { display: block; font-family: var(--font-cn); font-size: 22px; font-weight: 700; line-height: 1.25; }
+    .tag-emote { display: block; font-size: 14.5px; opacity: 0.9; font-weight: 800; margin-top: 2px; }
+
+    @keyframes tagPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(223, 164, 72, 0.75); }
+      50% { box-shadow: 0 0 0 12px rgba(223, 164, 72, 0); }
+    }
+
+    /* Bottom Focus Reflection Card (Appears when zoomed into a character!) */
+    .focus-card {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 25;
+      width: min(92%, 720px);
+      background: rgba(248, 240, 222, 0.96);
+      color: var(--ink);
+      border: 2px solid #8c5c30;
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .focus-card.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .fc-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cinnabar);
+      margin-bottom: 4px;
+    }
+    .fc-zh { margin: 0 0 3px; font-family: var(--font-cn); font-size: 21px; font-weight: 700; line-height: 1.38; }
+    .fc-py { margin: 0 0 4px; font-size: 13px; color: #7c5c39; }
+    .fc-en { margin: 0; font-family: var(--font-en); font-size: 16.5px; color: #3c2c1d; line-height: 1.38; }
+    .fc-btns { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+    .hidden { display: none !important; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport3d"></div>
+  <div id="labelLayer"></div>
+
+  <header class="hud-top">
+    <div class="title-slip">
+      <div class="seal">镇</div>
+      <div>
+        <div class="title-cn">Ink Fables · 墨韵古镇</div>
+        <div class="title-sub">Drag to Orbit · Scroll to Zoom · Click Any Villager</div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="overviewBtn" class="hud-pill hidden">← Back to Town Overview</button>
+      <button id="nightBtn" class="hud-pill">🌙 Night Mode</button>
+      <button id="langBtn" class="hud-pill">🗣️ 中文</button>
+      <a href="/town.html#story7" class="hud-pill primary">🏮 Enter Story #7 · 此地无银三百两 →</a>
+    </div>
+  </header>
+
+  <section id="focusCard" class="focus-card">
+    <div style="flex:1;">
+      <div id="fcKicker" class="fc-kicker">守株待兔 · Now Working Hard!</div>
+      <p id="fcZh" class="fc-zh"></p>
+      <p id="fcPy" class="fc-py"></p>
+      <p id="fcEn" class="fc-en"></p>
+    </div>
+    <div class="fc-btns">
+      <button id="fcRevisitBtn" class="hud-pill primary" style="padding:7px 14px;">📖 Revisit Story →</button>
+      <button id="fcSpeakBtn" class="hud-pill" style="padding:7px 14px;">🔊 Hear Again</button>
+      <button id="fcCloseBtn" class="hud-pill" style="padding:7px 14px;">↺ Zoom Out</button>
+    </div>
+  </section>
+
+  <script type="module" src="/js/world3d.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ink Fables · 墨韵古镇 — 此地无银三百两</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #20170f;
+      --paper: #f6eedc;
+      --paper-deep: #eadbc0;
+      --ink: #221a12;
+      --cinnabar: #c23a2a;
+      --gold: #d99f45;
+      --jade: #3c6e5b;
+      --border: rgba(246, 238, 220, 0.16);
+      --font-brush: 'Ma Shan Zheng', 'Kaiti SC', 'STKaiti', serif;
+      --font-cn: 'Noto Serif SC', 'Songti SC', serif;
+      --font-en: 'Lora', Georgia, serif;
+      --font-ui: 'Nunito', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #3a2a1b 0%, #1c140d 72%);
+      color: var(--paper);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .top-bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      color: var(--paper);
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+    .brand-seal {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: var(--cinnabar);
+      color: #fff;
+      font-family: var(--font-brush);
+      font-size: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-4deg);
+    }
+    .brand-cn { font-family: var(--font-brush); font-size: 23px; letter-spacing: 2px; line-height: 1; }
+    .brand-en { font-size: 11px; color: #c4ae90; letter-spacing: 0.7px; text-transform: uppercase; }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(246, 238, 220, 0.1);
+      color: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover { border-color: var(--gold); color: var(--gold); }
+    .pill.active { background: var(--cinnabar); border-color: #e47a6a; color: #fff; }
+
+    .shell {
+      max-width: 1100px;
+      margin: 4px auto 36px;
+      padding: 0 20px;
+    }
+
+    /* Main 16:9 Stage (Shared by Living Folklore Town & Story #7!) */
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      max-height: 610px;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      background: #e9d8b3;
+      border: 1.5px solid rgba(217, 159, 69, 0.45);
+      border-bottom: none;
+      box-shadow: 0 22px 64px rgba(0, 0, 0, 0.58);
+    }
+
+    #worldCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #worldCanvas:active { cursor: grabbing; }
+
+    /* Top-Left Vertical Book Title Slip (Bigger Kid-Friendly Calligraphy!) */
+    .title-slip {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      z-index: 10;
+      width: 58px;
+      background: #f5ebd4;
+      border: 2px solid #59412b;
+      border-radius: 4px;
+      padding: 7px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+    }
+    .slip-hdr {
+      font-family: var(--font-cn);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cinnabar);
+      border-bottom: 1.5px solid rgba(194, 58, 42, 0.38);
+      width: 100%;
+      text-align: center;
+      padding-bottom: 3px;
+    }
+    .slip-chars {
+      writing-mode: vertical-rl;
+      font-family: var(--font-brush);
+      font-size: 27px;
+      color: var(--ink);
+      letter-spacing: 3px;
+      padding: 3px 0;
+    }
+    .slip-seal {
+      width: 28px;
+      height: 28px;
+      background: var(--cinnabar);
+      color: #f6ebd4;
+      font-family: var(--font-brush);
+      font-size: 16px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Town Zoom Controls (Top Right — Town mode only) */
+    .zoom-controls {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      z-index: 12;
+      display: flex;
+      gap: 6px;
+    }
+    .zoom-btn {
+      background: rgba(34, 24, 16, 0.82);
+      color: #f7ebd4;
+      border: 1px solid rgba(217, 159, 69, 0.5);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .zoom-btn:hover { background: var(--cinnabar); border-color: var(--cinnabar); }
+
+    /* Story #7 Launch Floating CTA on Town View */
+    .town-cta {
+      position: absolute;
+      bottom: 16px;
+      right: 18px;
+      z-index: 12;
+      background: var(--cinnabar);
+      color: #fff8ea;
+      border: 2px solid #f7ebd4;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    .town-cta:hover { transform: scale(1.04); }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 159, 69, 0.7), 0 8px 24px rgba(0, 0, 0, 0.42); }
+      50% { box-shadow: 0 0 0 12px rgba(217, 159, 69, 0), 0 8px 24px rgba(0, 0, 0, 0.42); }
+    }
+
+    /* Interactive Voice Overlay Dock (Advise Zhang San / Magic Spell / Voice-Over!) */
+    .voice-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 15;
+      width: min(92%, 680px);
+      background: rgba(34, 24, 16, 0.92);
+      border: 1.5px solid rgba(217, 159, 69, 0.65);
+      border-radius: 16px;
+      padding: 14px 18px;
+      color: #fbf3e2;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dock-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mic-btn {
+      background: var(--cinnabar);
+      color: #fff;
+      border: 2px solid #f7ebd4;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mic-btn.recording {
+      background: #e53935;
+      animation: pulseGlow 1s infinite;
+    }
+    .mic-btn.secondary {
+      background: rgba(246, 238, 220, 0.14);
+      border-color: rgba(217, 159, 69, 0.6);
+      color: #f6ebd4;
+      font-size: 13px;
+      padding: 8px 14px;
+    }
+    .advice-input {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(255, 250, 240, 0.12);
+      border: 1px solid rgba(246, 238, 220, 0.28);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+    .advice-input::placeholder { color: #c7b59a; }
+
+    /* Start Veil & Moral Finale */
+    .start-veil, .moral-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      background: rgba(28, 20, 14, 0.62);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      transition: opacity 0.45s ease;
+    }
+    .moral-overlay {
+      background: radial-gradient(circle at 50% 45%, rgba(76, 55, 36, 0.96) 0%, rgba(26, 18, 12, 0.98) 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .moral-overlay.show { opacity: 1; pointer-events: auto; }
+    .start-btn {
+      background: var(--cinnabar);
+      color: #fff8eb;
+      border: 2.5px solid #f5ebd4;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-family: var(--font-ui);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ancient-book {
+      display: flex;
+      width: min(92%, 610px);
+      background: #f4e8cd;
+      border-radius: 5px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      color: var(--ink);
+    }
+    .book-col { flex: 1; padding: 22px 24px; }
+    .book-col.left {
+      border-right: 2px solid rgba(90, 66, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(90deg, #e7d6b5, #f5ebd5);
+    }
+    .book-col.right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #e7d6b5 0%, #f5ebd5 16%, #ecdcc0 100%);
+    }
+
+    /* Big Kid-Friendly Unobstructed Caption Strip BELOW Stage */
+    .caption-strip {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1.5px solid rgba(217, 159, 69, 0.45);
+      border-top: 2px solid #b5925d;
+      border-radius: 0 0 16px 16px;
+      padding: 18px 26px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 112px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .cap-zh {
+      margin: 0 0 4px;
+      font-family: var(--font-cn);
+      font-size: clamp(22px, 2.5vw, 27px);
+      font-weight: 700;
+      color: #1e1610;
+      line-height: 1.4;
+    }
+    .cap-py { margin: 0 0 5px; font-size: 14.5px; font-weight: 600; color: #7c5c39; }
+    .cap-en {
+      margin: 0;
+      font-family: var(--font-en);
+      font-size: clamp(17.5px, 2vw, 21px);
+      font-weight: 600;
+      color: #3d2d1e;
+      line-height: 1.4;
+    }
+    .replay-btn {
+      background: var(--paper-deep);
+      color: var(--ink);
+      border: 1px solid #bda274;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .replay-btn:hover { background: var(--cinnabar); color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <button id="goTownBtn" class="brand">
+      <div class="brand-seal">镇</div>
+      <div>
+        <div class="brand-cn">Ink Fables · 墨韵古镇</div>
+        <div class="brand-en" id="headerSub">Story #7 · 此地无银三百两</div>
+      </div>
+    </button>
+
+    <div class="controls">
+      <button id="backTownBtn" class="pill hidden">🏘️ Back to Town</button>
+      <button id="langBtn" class="pill active">🗣️ 中文</button>
+      <button id="singlishBtn" class="pill">🇸🇬 Singlish: On</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="stage-frame">
+      <canvas id="worldCanvas" width="1280" height="720"></canvas>
+
+      <!-- Top-Left Traditional Vertical Slip -->
+      <aside class="title-slip">
+        <div class="slip-hdr" id="slipHdr">小镇</div>
+        <div class="slip-chars" id="slipChars">墨韵小镇</div>
+        <div class="slip-seal" id="slipSeal">镇</div>
+      </aside>
+
+      <!-- Town Zoom Controls -->
+      <div class="zoom-controls" id="zoomControls">
+        <button id="zoomInBtn" class="zoom-btn">＋ Zoom In</button>
+        <button id="zoomOutBtn" class="zoom-btn">－ Zoom Out</button>
+        <button id="resetCamBtn" class="zoom-btn">↺ Reset View</button>
+      </div>
+
+      <!-- Direct Launch CTA for Story #7 -->
+      <button id="enterStory7Btn" class="town-cta">🏮 Enter Story #7 · 此地无银三百两 →</button>
+
+      <!-- Interactive Voice Dock (Advise Zhang San / Magic Spell / Voice-Over Comic!) -->
+      <div id="voiceDock" class="voice-dock hidden"></div>
+
+      <!-- Story #7 Start & Smooth Ink Loading Bar -->
+      <div id="startVeil" class="start-veil hidden">
+        <div style="font-family:var(--font-brush); font-size:54px; color:#fbf4e4; letter-spacing:5px;">此地无银三百两</div>
+        <div style="font-family:var(--font-en); font-size:19px; color:#f2dfba;">Story #7 · Giving Yourself Away</div>
+        <button id="beginStory7Btn" class="start-btn">▶ Begin Story · 开始故事</button>
+        <div id="preloadWrap" style="width:240px; height:8px; border-radius:999px; background:rgba(246,238,220,0.22); overflow:hidden; margin-top:4px;">
+          <div id="preloadBar" style="width:0%; height:100%; background:linear-gradient(90deg, #c23a2a, #e8b552); border-radius:999px; transition:width 0.25s ease;"></div>
+        </div>
+      </div>
+
+      <!-- Ancient Book Moral Finale -->
+      <div id="moralOverlay" class="moral-overlay">
+        <div class="ancient-book">
+          <div class="book-col left">
+            <div style="font-family:var(--font-brush); font-size:36px; letter-spacing:3px;">此地无银三百两</div>
+            <div style="font-size:13px; font-weight:800; color:var(--cinnabar); margin-top:4px;">cǐ dì wú yín sān bǎi liǎng</div>
+            <div style="margin-top:12px; width:46px; height:46px; border-radius:5px; background:var(--cinnabar); color:#f6ebd4; font-family:var(--font-brush); font-size:26px; display:flex; align-items:center; justify-content:center; transform:rotate(-6deg);">银</div>
+          </div>
+          <div class="book-col right">
+            <span style="font-size:11px; font-weight:800; letter-spacing:1.3px; color:var(--cinnabar); text-transform:uppercase;">✦ Moral of the Story · 故事的道理</span>
+            <p id="moralEnText" style="margin:0; font-family:var(--font-en); font-size:18px; font-weight:700; line-height:1.38;"></p>
+            <p style="margin:0; font-family:var(--font-cn); font-size:16.5px; font-weight:700; color:#3c2b1a; line-height:1.45;">越想把秘密藏起来，说得太多反而更容易被人发现！</p>
+            <p style="margin:0; font-size:12.5px; color:#775c40;">Yuè xiǎng bǎ mìmì cáng qǐlái, shuō de tài duō fǎn’ér gèng róngyì bèi rén fāxiàn!</p>
+          </div>
+        </div>
+        <button id="returnTownBtn" class="start-btn">🏘️ Return to Fable Village (See Zhang San &amp; Wang Er Now!)</button>
+      </div>
+    </section>
+
+    <!-- Big Kid-Friendly Unobstructed Caption Strip -->
+    <section class="caption-strip">
+      <div style="flex:1;">
+        <p id="capZh" class="cap-zh">欢迎来到墨韵小镇！点一点小镇里的小伙伴，看看他们学会道理后现在怎么样啦！</p>
+        <p id="capPy" class="cap-py">Huānyíng láidào Mòyùn Xiǎozhèn! Diǎn yī diǎn xiǎohuǒbàn, kànkan tāmen xiànzài zěnmeyàng la!</p>
+        <p id="capEn" class="cap-en">Welcome to Fable Village! Zoom, pan, or tap any of the 6 reformed villagers to see how they're doing now — or enter Story #7!</p>
+      </div>
+      <button id="replayBtn" class="replay-btn" title="Hear line again">🔊</button>
+    </section>
+  </main>
+
+  <script type="module" src="/js/town.js?v=5"></script>
+</body>
+</html>
